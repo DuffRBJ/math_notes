@@ -95,6 +95,29 @@
 
 Proof: Note that if $ x>y $ then $ x-y\geq \frac{x-y}{2}=\varepsilon $, which proves the contrapositve.
 The second part followsw from the first since $ |x-y|<\varepsilon \implies x-y<\varepsilon \land y-x <\varepsilon$.
+ 
+\begin{lem}
+Let $ \langle \cdot, \cdot \rangle $ be the dot product inner product on $ \R^n $. Then $ f:\R^n \times \R^n \to \R $ 
+given by $ f(x_1,x_2)= \langle x_1 , x_2 \rangle $ is a continuous function.   
+\end{lem}
+
+Proof:
+Let $ \varepsilon >0$ and suppose $ | \langle x_1 , x_2 \rangle - \langle y_1 , y_2 \rangle |< \varepsilon $.\\
+Choose $ \delta $ to be smaller than both $ 1 $ and $ \frac{ \varepsilon }{||x_1||+||x_2||+1} $. Assume $ ||(x_1,x_2)-(y_1,y_2)||\leq \delta $
+Then observe that
+\begin{align*}
+    | \langle x_1 , x_2 \rangle - \langle y_1 , y_2 \rangle | &= | \langle x_1 , x_2 \rangle+ \langle y_1 , x_2  \rangle - \langle y_1 , x_2 \rangle - \langle y_1 , y_2 \rangle |\\
+							      &=| \langle x_1-y_1 , x_2 \rangle + \langle y_1 , x_2-y_2 \rangle |\\
+							      &\leq ||x_1-y_1||\cdot ||x_2||+||y_1||||x_2-y_2|| \;\; (\text{ by C.S and Triangle ineq})\\ 
+\end{align*}
+
+Observe that $ ||x_1-y_1||, ||x_2-y_2||\leq ||(x_1-y_1, x_2-y_2)||=||(x_1,x_2)-(y_1, y_2)||  $ since they are perpendicular. Hence
+$$ ||x_1-y_1||\cdot ||x_2||+||y_1||||x_2-y_2||\leq (||x_2||+||y_1||)||(x_1,x_2)-(y_1,y_2)||. $$ 
+							     Also note now that since $ \delta\leq 1 $ we have\\
+$||(x_1, x_2)-(y_1,y_2)||= ||(x_1-y_1,x_2-y_2)||\leq 1 \implies ||x_1-y_1||\leq 1$   and hence (by T.I.) $ ||y_1||\leq 1+||x_1|| $. Therefore
+$$(||x_2||+||y_1||)||(x_1,x_2)-(y_1,y_2)||\leq (||x_1||+||x_2||+1)||(x_1,x_2)-(y_1,y_2)||\leq (||x_1||+||x_2||+1)\frac{ \varepsilon }{||x_1||+||x_2||+1}= \varepsilon   $$ 
+\hfill $\square$
+
 
 
 \section{Differentiation}
