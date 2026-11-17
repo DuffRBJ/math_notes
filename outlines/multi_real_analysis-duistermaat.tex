@@ -133,8 +133,21 @@
 		    Note the rephrasing in terms of epsilon and delta balls.
 		\item (Thm) The limit exists if and only if the preimage of every neighborhood is a neighborhood. (recall a neighborhood is just a set that contains an open ball containing the point).
 		\item (Thm) The limit exists iff every sequence that converges to $a$, the image of that sequence of that sequence converges to $b$.
-		\item (Th
-
+		\item (Defn) Lipschitz continuous
+		\item (Thm) Sequence characterization of continuity.
+		\item (Thm) Set complement commutes with preimages.
+		\item (Thm) Characterizations of continuity.
+		    \begin{itemize}
+			\item $\varepsilon-\delta $ definition
+			\item preimage of open is open
+			\item preimage of closed is closed. 
+		    \end{itemize}
+		\item (Ex) $ f(x)= \frac{2x}{1+x^2} $ takes $ \R \to [-1,1]$ and $ f(\N) $ is not closed. This shows a continuous function need not take open sets to open sets nor closed sets to closed set.s
+		\item (Ex) $ f(x_1, x_2)= \begin{cases}
+			\frac{x_1x_2}{||x||^2}, & x\neq 0\\
+			0, & x=0. \end{cases} $
+			Observe that $ f(x_0)=f(tx_0) $ for any nonzero starting $ x_0 $ and any $ t\neq 0\in \R $. Thus $ f $ is constant on lines (except at the origin). But to be continuous, any sequence converging to 0 should converge to 0, so f should be constant, but it is not. Therefore $ f  $ cannot be continous at $ 0 $
+		    
 	    \end{itemize}
 	    
     \end{enumerate}
