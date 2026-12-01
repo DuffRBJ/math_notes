@@ -131,7 +131,11 @@ $$(||x_2||+||y_1||)||(x_1,x_2)-(y_1,y_2)||\leq (||x_1||+||x_2||+1)||(x_1,x_2)-(y
     If $ f:K\to K$ is a contraction map on a closed set $ K\subseteq \R^n $, then $ f $ has a fixed point $ x\in K $ and 
 
 \end{thm}
-Proof: First, define a sequence recursively as: for any $ x_0\in K $, set $ x_k=f(x_{k-1}) $
+Proof: First, define a sequence recursively as: for any $ x_0\in K $, set $ x_k=f(x_{k-1}) $. Then the sequence $ x_k $ is Cauchy. 
+To see this, note that $$ ||x_k-x_{k+m}||=|| \sum_{i=0}^{m-1} x_{k+i}- x_{k+1+i}||\leq \sum_{i=0}^{m-1}||x_{k+i}- x_{k+i+1}||< \sum_{i=0}^{m-1} \varepsilon^{k+i}||x_0-x_1||$$
+$$\sum_{i=0}^{m-1} \varepsilon^{k+i}||x_0-x_1||= \varepsilon^m\left( \sum_{i=0}^{m-1} \varepsilon^i  \right) ||x_0-x_1||<\varepsilon^k\left( \sum_{i=0}^{\infty} \varepsilon^i  \right) ||x_0-x_1|| = \frac{\varepsilon^k}{1-\varepsilon}||x_0-x_1||.$$
+Since it is Cauchy, it converges to some point $ x. $ Since $ K $ is closed, $ x\in K $. It remains to argue that $ f(x)=x $. Since $ f $is Lipschitz, it is continous hence 
+$$ f(x)=f(\lim_{k\to \infty} x_k) = \lim_{k \to \infty}f(x_k) = \lim_{k\to \infty} x_{k+1}= x. $$ 
 
 
 
