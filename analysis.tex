@@ -85,7 +85,16 @@
 \author{Dr. Duff Baker-Jarvis}
 \maketitle
 
-\section{Helpful Lemmas \& Inequalities}
+\section{Helpful Lemmas, Theorems, \& Inequalities}
+\begin{thm}[Bolzano-Weierstrass Theorem]
+Any bounded sequence in $ \R $ contains a convergent subsequence. The same holds for any $ \R^n $.
+\end{thm}
+
+Proof: Let $ (x_k) $ be a sequence.
+Consider the set $ A= \{ x\in \R : x<x_k \text{ for infinitely many $x_k$} \} $. Set $ a= \sup A $. Then there exists a subsequence that converges to $ a $ which can be constructed as follows. For each $  1/\ell $, there are infinitely many $ x_k $ such that $ a- \frac{1}{\ell}<x_k< a + \frac{1}{\ell} $ by defition of teh set $ A $ and its supremum. For each $ \ell\in \N $ select an element of the sequence with larger index than the previous. This give a sequence converging to $ a $. 
+
+To extend this to $ \R^n $: Start with the first component, by the result for $ \R $, we have a convergent subsequence $ (x^(1)_{k_l}) $. As this is bounded. Take the coressponding subsequence in the 2nd component and extract a convergent subsequence. Continue this until we have a refined convergent subsequence for the $ n $th component. $\square$
+
 \begin{lem}
 \begin{itemize}
     \item Let $ x,y\in \R $. If for all $ \varepsilon>0 $ we have $ x-y<\varepsilon $, then $x\leq y$.
@@ -109,7 +118,7 @@ Then observe that
     | \langle x_1 , x_2 \rangle - \langle y_1 , y_2 \rangle | &= | \langle x_1 , x_2 \rangle+ \langle y_1 , x_2  \rangle - \langle y_1 , x_2 \rangle - \langle y_1 , y_2 \rangle |\\
 							      &=| \langle x_1-y_1 , x_2 \rangle + \langle y_1 , x_2-y_2 \rangle |\\
 							      &\leq ||x_1-y_1||\cdot ||x_2||+||y_1||||x_2-y_2|| \;\; (\text{ by C.S and Triangle ineq})\\ 
-\end{align*}
+\end{align*}f
 
 Observe that $ ||x_1-y_1||, ||x_2-y_2||\leq ||(x_1-y_1, x_2-y_2)||=||(x_1,x_2)-(y_1, y_2)||  $ since they are perpendicular. Hence
 $$ ||x_1-y_1||\cdot ||x_2||+||y_1||||x_2-y_2||\leq (||x_2||+||y_1||)||(x_1,x_2)-(y_1,y_2)||. $$ 
@@ -118,9 +127,35 @@ $||(x_1, x_2)-(y_1,y_2)||= ||(x_1-y_1,x_2-y_2)||\leq 1 \implies ||x_1-y_1||\leq 
 $$(||x_2||+||y_1||)||(x_1,x_2)-(y_1,y_2)||\leq (||x_1||+||x_2||+1)||(x_1,x_2)-(y_1,y_2)||\leq (||x_1||+||x_2||+1)\frac{ \varepsilon }{||x_1||+||x_2||+1}= \varepsilon   $$ 
 \hfill $\square$
 
+\begin{thm}[Contraction Lemma]
+    If $ f:K\to K$ is a contraction map on a closed set $ K\subseteq \R^n $, then $ f $ has a fixed point $ x\in K $ and 
+
+\end{thm}
+Proof: First, define a sequence recursively as: for any $ x_0\in K $, set $ x_k=f(x_{k-1}) $
+
+
+
+\section{Continuity}
+\begin{thm}
+    Let $ I\subseteq \R $ be an interval. If $ f:I\to \R $ is continous and bijective, so is $ f^{-1} $. Note this need not be true in higher dimensional spaces.
+\end{thm}
+
+\begin{thm}[Invariance of Domain (Brouwer)]
+    If $ U\subseteq \R^n $ is an open set and $ f:U\to \R^n $ is an injective continuous map, then $ f(U) $ is open. In particular $ f $ is a homeomorphism.
+\end{thm}
+
+
 
 
 \section{Differentiation}
+
+\begin{thm}
+    A consequence of the mean value theorem is, if a differentiable function $ f $ satisfies $ |f'(x)|\leq m $ on the inteval $ [a,b] $, then
+    $$ |f(x_1)-f(x_2)|\leq m|x_1-x_2|. $$
+In particular, f is Lipschitz continuous and a contraction map if $ m<1. $
+\end{thm}
+
+Proof: Use MVT with $ |f(x_1)-f(x_2)|=f'(c)(b-a)\leq m|x_1-x_2|. $
 
 \begin{defn}[Compactness]
     A set $S\subset U$ (in a topological space) is called \textbf{compact} if for every open cover $ \mathcal{T} $ of $ S $ there is a finite subcover of $ S $. 
