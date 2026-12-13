@@ -177,6 +177,31 @@ Suppose $ f $ strictly increasing and $ f $ continuous. Let $ y_1 \neq y_1 \in f
 Next suppose $ f(I) $ is an interval. To show continuity at $ c\in I $, let $ x_k \to c $ be a convergent sequence contained in $ I $. Then 
 
 
+\begin{thm}
+A continuous function on a compact set is uniformly continuous.
+\end{thm}
+Proof Sketch:
+Suppose $ f:K\to \R^p $ is continuous on compact $ K $.
+
+
+\section{Metrics}
+\begin{thm}
+Every norm on $ \R^n $ is equivalent. This means any one of the following equivalent statements. Let $ \nu, \eta$ be norms on $ \R^n $.
+\begin{enumerate}
+    \item There exists an invertible linear map $ T:\R^n \to \R^n $ such that $ \nu(T(x))= \eta(x) $ for all $ x \in \R^n $.
+    \item There exists constants $ c_1, c_2 $ such that for all $ x\in \R^n $ we have $ \displaystyle c_1||x||\leq \nu(x) \leq c_2||x|| $
+    \item One unit ball maps onto the other bijectively?
+\end{enumerate}
+
+Proof Sketch:
+To prove (2), there are at least 3 approaches. Approach 1 is to use the fact that the unit ball is compact in $ \R^n $ so mapping to the
+euclidean norm is coninuous and hence achieves a max and min. These max and mins are the $ c_1, c_2 $. They can be extended to all of $ \R^n $
+by using the homogeneity property.
+
+Approach (2) is to note that for any norm 
+$$ \nu(x)= \nu \left(\sum_{k=1}^{n}  x_ke_k\right)\leq \sum_{k=1}^{n}|x_k|\nu(e_k) \leq ||x||\cdot||<\nu(e_1), \nu(e_2), \ldots, \nu(e_n)>||$$ 
+ so that the norm of the vector made out of $ \nu(e_i) $'s is the $ c_2 $.
+\end{thm}
 
 
 
