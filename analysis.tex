@@ -181,7 +181,19 @@ Next suppose $ f(I) $ is an interval. To show continuity at $ c\in I $, let $ x_
 A continuous function on a compact set is uniformly continuous.
 \end{thm}
 Proof Sketch:
-Suppose $ f:K\to \R^p $ is continuous on compact $ K $.
+(Idea 1): Suppose $ f:K\to \R^p $ is continuous on compact $ K $. For each $ x\in K $ there is a $ delta_x $ s.t. $ |x-y|<\delta \implies |f(x)-f(y)|< \varepsilon/2$.
+Since $ K $ is compact, there is an finite subcover of $ \delta_x$-Balls. Let $ \delta $ be the min of all the $ \frac{\delta_x}{2} $. Let $ y,z\in K $
+be arbitrary with $ |y-z|<\delta $. Then $ y\in B(x, \delta_x/2)$ for some $ \delta_x $. But then $ |z-x|<|z-y|+|y-x|< \delta_x $. 
+Hence $ |f(y)-f(z)|<|f(y)-f(x)|+|f(y)-f(z)| = \frac{ \varepsilon }{2}+ \frac{ \varepsilon }{2}$.
+
+(Idea 2): (Uses the continuity of the Euclidean Norm). By contrapositive. Suppose not uniformly continuous. Fix an $ \varepsilon  $ This means that for every 
+$ \delta>0 $, there exists an $  x\in K $ and a $ y\in B(x, \delta) $ such that $ |f(x)-f(y)|\geq \epsilon. $
+Choose an $ x_k, and y_k $ for each $ \delta= \frac{1}{k} $. By Heine-Borel or by sequential compactness, since $ K $ is compact, both $ x_k $
+and $ y_k $ have convergent subsequences. Pass to these. Then with these new sequences, we have $ |x_k-y_k|<1/k $. Taking the limit of both sides
+of this we get $ |a-b|\leq 0 $ where $ x_k\to a $ and $ y_k\to b $, and $ a,b \in K$ by closedness of K. But then 
+$ ||f(x_k)-f(y_k)||\geq \varepsilon  $ gives, after taking the limit and using the continuity of the Euclidean norm,
+$$ |f(a)-f(b)||=||f(a)-f(a)||=0\geq \varepsilon. $$ 
+This gives a contradiction.
 
 
 \section{Metrics}
