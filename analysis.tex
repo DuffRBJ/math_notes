@@ -68,6 +68,7 @@
 \def\Intersect{\bigcap}
 \renewcommand{\neg}{\mathord{\sim}}
 \newcommand{\ds}{\displaystyle}
+\newcommand{\inv}{^{-1}}
 
 
 
@@ -86,6 +87,17 @@
 \maketitle
 
 \section{Helpful Lemmas, Theorems, \& Inequalities}
+\begin{thm}
+Trig identities:
+\begin{enumerate}
+    \item $ \sin^2(\theta)+\cos^2(\theta)=1 $
+    \item $\cos(\alpha+\beta) = \cos(\alpha)\cos(\beta)-\sin(\alpha)\sin(\beta)$
+    \item $\sin(\alpha+ \beta) =\sin(\alpha)\cos(\beta)+\sin(\beta)\cos(\alpha)$
+    \item $\tan(2\theta)= \frac{2\tan(\theta)}{1-\tan^2(\theta)}$
+\end{enumerate}
+
+\end{thm}
+
 \begin{thm}[Bolzano-Weierstrass Theorem]
 Any bounded sequence in $ \R $ contains a convergent subsequence. The same holds for any $ \R^n $.
 \end{thm}
@@ -194,6 +206,17 @@ of this we get $ |a-b|\leq 0 $ where $ x_k\to a $ and $ y_k\to b $, and $ a,b \i
 $ ||f(x_k)-f(y_k)||\geq \varepsilon  $ gives, after taking the limit and using the continuity of the Euclidean norm,
 $$ |f(a)-f(b)||=||f(a)-f(a)||=0\geq \varepsilon. $$ 
 This gives a contradiction.
+
+
+\begin{thm}[Dini's Theorem]
+    Let $ f_k:K\to \R^p $ be continuous functions that converge pointwise to a continuous function in a monotone fashion. Then
+    the convergence is uniform.
+\end{thm}
+
+Proof Sketch: Consider $ g_k=f-f_k $ (or its negative, whichever keeps it positive). Then $ g_k $ is continuous and $ g_k\geq 0$. As $ [0, \varepsilon ) $
+is open in $ [0, \infty) $, so is $ g\inv ([0, \varepsilon )$. The collection of these for all $ \varepsilon  $ is an open cover, hence has
+a finite subcover. The largest such set's index gives our cutoff $ N $.
+
 
 
 \section{Metrics}
