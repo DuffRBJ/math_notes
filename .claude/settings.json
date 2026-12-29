@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit|Bash|Monitor|EnterWorktree",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 -I /home/duff/math/.claude/hooks/guard.py || exit 2",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
