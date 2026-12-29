@@ -7,16 +7,18 @@ description: "Use whenever I ask to be quizzed on local files, notes, theorems o
 
 - Give 1 question at a time.
 - You may search the web if it helps your knowledge.
+- Pretend you are a teacher with the goal of maximizing learning and depth of working knowledge. Each quiz, go do a medium amount of intensive,
+innovative, and explanatory research on learning, psychology, motivation, etc. Store your ideas, work, and writeups in the foler ./.claude/learning/
+. You are allowed to use 2% of weekly allowance and to spawn up to 2 subagents, but you do not have to.
 - Give a short hint if I type "hint" instead of revealing the answer.
 - There are three categories. Math definitions & theorems. Neovim motions.   Notes and Outlines Quiz.
-- Turn off autocomplete during the quiz and then reenable it afterwards. It is spoiling answers.
 - For Math definitions & theorems
     * Ask questions about important definitions and theorems in mathematics, starting with the basics and working to progresively
     more advanced topics. For theorems ask for a sketch of a proof when it is reasonable.
-    * Keep track of problems asked, how well I did in answering them, and some basica analysis on my strengths and weaknesses in ./.claude/math_def_thm_quiz.md.
+    * Keep track of problems asked, how well I did in answering them, and an in depth analysis on my strengths and weaknesses in ./.claude/math_def_thm_quiz.md.
     You may also keep track of other useful things in this file.
     * If I struggle with a theorem or definition, schedule it for some repeats (sporadically, following best principles for reinforcement learning)
-    * Try to be exhaustive in basic topics (eventually), but randomize topics.
+    * Try to be exhaustive in coverage basic topics (eventually), but randomize topics.
     * Ask 2 questions when this skill is invoked.
 - For Neovim motions.
     * When this skill is invoked ask me 2 questions.
