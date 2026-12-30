@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math workshop</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>:root{color-scheme:light dark}body{font:17px/1.55 Georgia,serif;max-width:46rem;margin:2rem auto;padding:0 1rem}button,textarea{font:inherit}button{margin:.2rem .3rem .2rem 0;padding:.3rem .7rem}textarea{width:100%;box-sizing:border-box;min-height:7rem}li{margin:.7rem 0}.dim{opacity:.7;font-size:.9em}.stmt{border-left:3px solid #48a;padding-left:1rem}</style></head>
+<body><h1>Math workshop</h1><main id="m"></main>
+<script src="content.js"></script><script src="logic.js"></script><script>
+const m=document.getElementById('m'),KEY='math-workshop';
+let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}db=db||{items:{},notes:{}};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const el=(t,txt,p)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(p)p.append(e);return e};
+const btn=(txt,f,p)=>{const b=el('button',txt,p);b.onclick=f;return b};
+const tex=()=>window.renderMathInElement&&renderMathInElement(m,{delimiters:[{left:'\\(',right:'\\)',display:false}]});
+function home(){m.replaceChildren();const now=Date.now();
+  el('p','Pick any item. Due ones are listed first; the order is only a suggestion.',m);
+  const ul=el('ul','',m);
+  [...ITEMS].sort((a,b)=>(db.items[a.id]?.due||0)-(db.items[b.id]?.due||0)).forEach(it=>{
+    const s=db.items[it.id],li=el('li','',ul);btn(it.title,()=>open(it),li);
+    el('span',it.area+' · '+(!s?'new':s.due<=now?'due':'due '+new Date(s.due).toLocaleDateString())+(s?` · solid ${s.solid} of ${s.history.length}`:''),li).className='dim'});
+  btn('Export my data',()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)]));a.download='math-workshop.json';a.click()},m)}
+function open(it){m.replaceChildren();const lvl=db.items[it.id]?.level||0;
+  btn('Back',home,m);el('h2',it.title,m);el('p',it.statement,m).className='stmt';
+  el('p',['Read the proof. Before opening each "Why?", answer it yourself.','The key steps are hidden. Fill them in.','Only the first step is shown. Continue from there.','Prove it from the statement.'][lvl],m).className='dim';
+  const ta=el('textarea','',m);ta.placeholder='Your proof and notes (saved in this browser)';ta.setAttribute('aria-label','Your proof and notes');ta.value=db.notes[it.id]||'';ta.oninput=()=>{db.notes[it.id]=ta.value;save()};
+  const ol=el('ol','',m),h=hidden(it.steps,lvl);
+  it.steps.forEach((s,i)=>{const li=el('li','',ol);const show=()=>{li.replaceChildren();el('div',s.text,li);const d=el('details','',li);el('summary','Why?',d);el('div',s.why,d);tex()};
+    h[i]?btn('Show this step',show,li):show()});
+  btn('Copy tutor prompt',async e=>{const t=tutorPrompt(it,ta.value);try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch(x){prompt('Copy this:',t)}},m);
+  el('p','How did it go?',m);['Missed','Partial','Solid'].forEach((n,i)=>btn(n,()=>{db.items[it.id]=review(db.items[it.id],i,Date.now());save();home()},m));tex()}
+home();window.addEventListener('load',tex);
+</script></body></html>

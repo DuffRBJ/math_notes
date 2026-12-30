@@ -1,0 +1,16 @@
+// Simple expanding-interval scheduler. NOT FSRS; replace once there is enough review data to fit.
+const DAY=864e5;
+function review(s,score,now){            // score: 0 missed, 1 partial, 2 solid
+  s=s||{interval:0,solid:0,level:0,history:[]};
+  const interval = score===0?1 : score===1?Math.max(2,Math.round(s.interval*1.2)) : Math.max(3,Math.round(s.interval*2.2));
+  const level = score===2?Math.min(3,s.level+1) : score===0?Math.max(0,s.level-1) : s.level;
+  return {interval,level,solid:s.solid+(score===2?1:0),due:now+interval*DAY,history:[...s.history,{t:now,score}]};
+}
+// Fading: level 0 full proof, 1 hides key steps, 2 hides all but the first step, 3 statement only.
+function hidden(steps,level){return steps.map((x,i)=>level>=3||(level===2&&i>0)||(level===1&&!!x.key));}
+function tutorPrompt(it,attempt){return `Be my math tutor. Theorem: ${it.title}. ${it.statement}
+My attempt:
+${attempt||'(nothing yet)'}
+
+Rules: do not give me the full proof. Find the first line that is wrong or unjustified, ask me one question about it, and wait. Give a hint only if I ask. Once my proof is complete, ask where each hypothesis is used.`;}
+if (typeof module!=='undefined') module.exports={review,hidden,tutorPrompt,DAY};

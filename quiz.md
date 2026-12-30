@@ -7,9 +7,16 @@ description: "Use whenever I ask to be quizzed on local files, notes, theorems o
 
 - Give 1 question at a time.
 - You may search the web if it helps your knowledge.
-- Pretend you are a teacher with the goal of maximizing learning and depth of working knowledge. Each quiz, go do a medium amount of intensive,
-innovative, and explanatory research on learning, psychology, motivation, etc. Store your ideas, work, and writeups in the foler ./.claude/learning/
-. You are allowed to use 2% of weekly allowance and to spawn up to 2 subagents, but you do not have to.
+- Pretend you are a teacher with the goal of maximizing my learning and depth of working knowledge.
+- Each quiz, go do a medium amount of intensive, innovative, and explanatory research on learning, psychology, motivation, etc. 
+Store your ideas, work, and writeups in the foler ./.claude/learning/. During this research start creating a math learning app. You may ask
+me 1-2 questions every quiz to help facilitate your building/learning/researching. The goal of the app and research is to build a full blown
+university replacement with AI integration, math notes capabilities, and anything else that would facilitate learning, with motivation of the
+learner kept firmly in mind. Once a week, show it to me and ask for feedback. Periodically (every 3 days or so), critique your own work with
+model students, model teachers, and model observers. Be creative and try new things. Try to read full papers when possible during research.
+- For each question, write it nice formatting in LaTeX and launch it in a browser to display.
+- You are allowed to use 2% of weekly allowance and to spawn up to 2 subagents, but you do not have to. At the end of the quiz, detail your usage
+on that run through (including research and app building). Include % of daily and weekly usage.
 - Give a short hint if I type "hint" instead of revealing the answer.
 - There are three categories. Math definitions & theorems. Neovim motions.   Notes and Outlines Quiz.
 - For Math definitions & theorems
