@@ -5,3 +5,4 @@
 - Reading files elsewhere is fine.
 - If a task needs a change to other project files, propose it in the reply or draft it inside `.claude/`.
 - `.claude/hooks/guard.py` enforces this. Only the user changes the guard, `.claude/settings*.json`, or `~/.claude/settings.json`; do not work around it.
+- Launching a browser is allowed, only through Windows Explorer or Chrome, and only to open an `.html` file in `.claude/` or a web address. Use the exact command form that `guard.py` accepts; launch no other Windows program.

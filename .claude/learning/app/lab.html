@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Formula tester: Atwood machine</title>
+<link rel="stylesheet" href="app.css"></head><body>
+<nav aria-label="Pages"><a href="index.html">Theorems</a><a href="notes.html">Notebook</a><a href="map.html">Map</a><a href="lab.html" aria-current="page">Physics lab</a><a href="ds-lab.html">Data lab</a></nav><h1>Atwood machine</h1>
+<p>Masses m1 and m2 hang from a light string over a light, frictionless pulley. Take the acceleration a as positive when m2 moves down. T is the tension in the string.</p>
+<h2>1. Predict</h2><p>Answer from intuition, with no formulas yet. A wrong guess is useful: you will compare it with your result.</p>
+<label for="p1">When m1 = m2 and the masses start at rest, what do they do?</label><select id="p1"><option value="">Choose</option><option>Stay at rest</option><option>m1 moves down</option><option>m2 moves down</option></select>
+<label for="p2">When m1 is almost 0 and m2 is large, the acceleration of m2 is close to</label><select id="p2"><option value="">Choose</option><option>0</option><option>g/2</option><option>g</option><option>much more than g</option></select>
+<label for="p3">m2 is heavier than m1. If both masses double, the acceleration</label><select id="p3"><option value="">Choose</option><option>halves</option><option>stays the same</option><option>doubles</option></select>
+<label for="p">Give a one-sentence physical reason for one of your answers.</label><textarea id="p" rows="2"></textarea><p id="need" aria-live="polite"></p>
+<button id="go">Lock in my prediction</button>
+<section id="s" hidden><h2>2. Derive and test</h2><p>Work out a and T on paper, then enter them. Example of the notation: 3*m1*g/(m2+1).</p>
+<label for="a">a =</label><input id="a" autocomplete="off"><label for="T">T =</label><input id="T" autocomplete="off"><button id="test">Test my formulas</button><div id="out" aria-live="polite"></div></section>
+<script src="lab-logic.js"></script><script>
+const $=i=>document.getElementById(i),add=(t,x,p)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e};
+$('go').onclick=()=>{const miss=['p1','p2','p3','p'].find(i=>!$(i).value.trim());if(miss){$('need').textContent='Please answer every question first. A guess is fine.';$(miss).focus();return}$('need').textContent='';['p1','p2','p3'].forEach(i=>$(i).disabled=true);$('p').readOnly=true;$('s').hidden=false;$('a').focus()};
+$('test').onclick=()=>{const o=$('out');o.replaceChildren();const f={};
+ const list=(h,rows)=>{add('h3',h,o);const u=add('ul','',o);rows.forEach(([n,ok])=>{add('li',(ok?'Holds: ':'Fails: ')+n,u).className=ok?'':'no'});return rows.every(r=>r[1])};
+ let good=true;for(const k of ['a','T'])try{f[k]=parse($(k).value);good=list('Checks on '+k,CHECKS[k].map(([n,c])=>[n,c(f[k])]))&&good}catch(e){good=false;add('p',k+': '+e.message,o)}
+ if(f.a&&f.T){const n=list('Newton\'s second law',newton(f.a,f.T));
+  add('p',n&&good?'Everything holds. Compare your formula with each prediction in part 1. If one was off, what misled you? Then: which physical assumption makes the tension the same on both sides?':good?'The limits all hold, but Newton\'s second law does not. Limiting cases can expose a wrong formula; they cannot prove a right one.':'Take the first failed check and ask what the physical situation demands there.',o)}};
+</script></body></html>

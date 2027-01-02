@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Curriculum map</title>
+<link rel="stylesheet" href="app.css">
+<style>.unit{border-left:4px solid var(--line);padding:.1rem 0 .1rem 1rem;margin:1.4rem 0}.unit.learning{border-left-style:dashed;border-color:var(--accent)}.unit.can{border-color:var(--accent)}
+.unit h4{margin:0;font-size:1.05em}.unit p{margin:.25rem 0}.unit label,#filters label{display:inline-block;margin:.3rem 1rem .3rem 0}#next li{margin:.3rem 0}#filters{display:flex;flex-wrap:wrap}</style></head><body>
+<nav aria-label="Pages"><a href="index.html">Theorems</a><a href="notes.html">Notebook</a><a href="map.html" aria-current="page">Map</a><a href="lab.html">Physics lab</a><a href="ds-lab.html">Data lab</a></nav><h1>Curriculum map</h1>
+<p>From foundations to master's level in mathematics, physics and data science. Each unit names one thing to do on a blank page. If you can do it without notes, mark the unit that way.</p>
+<p id="honest"></p>
+<h2>Where you are</h2><p id="sum"></p>
+<div id="now"></div>
+<p id="said" role="status"></p>
+<h2>All units</h2>
+<div id="filters"><label>Field <select id="field"><option value="">All fields</option></select></label>
+<label>Show <select id="show"><option value="">All units</option><option value="next">Unlocked or learning</option><option value="app">With app content</option></select></label></div>
+<div id="all"></div>
+<script src="content.js"></script><script src="store.js"></script><script src="curriculum.js"></script><script>
+const $=i=>document.getElementById(i),mk=(t,x,p,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;p.append(e);return e};
+const WORDS={new:'Not started',learning:'Learning',can:'Can do without notes'};
+const PAGES={'lab.html':'Lab: Atwood machine','ds-lab.html':'Lab: what does 95% promise?'};
+const link=(u,p)=>{const a=mk('a',u.title,p);a.href='#u-'+u.id;a.onclick=()=>reveal(u.id);return a};
+// A filter may hide the target of a link, so clear the filters first.
+function reveal(id){if(!$('u-'+id)){$('field').value=$('show').value='';draw()}}
+function content(l,p){const a=mk('a','',p);if(l.startsWith('item:')){const it=ITEMS.find(x=>x.id===l.slice(5));a.textContent='Theorem: '+it.title;a.href='index.html#'+it.id}else{a.textContent=PAGES[l];a.href=l}}
+function joined(list,p,f){list.forEach((x,i)=>{if(i)p.append(', ');f(x,p)})}
+
+function draw(){const units=load().units,next=unlocked(units),count=s=>UNITS.filter(u=>statusOf(units,u.id)===s).length;
+  const withApp=UNITS.filter(u=>u.links.length).length;
+  $('honest').textContent=`This is a map, not yet a course. ${withApp} of the ${UNITS.length} units link to anything in this app, and even those cover only a small part of the unit. For the rest you need a book or a teacher.`;
+  $('sum').textContent=`${count('can')} of ${UNITS.length} units without notes, ${count('learning')} in progress, ${next.length} unlocked.`;
+  const box=$('now');box.replaceChildren();
+  const learning=UNITS.filter(u=>statusOf(units,u.id)==='learning');
+  if(learning.length){mk('h3','Learning now',box);const ul=mk('ul','',box);learning.forEach(u=>{const li=mk('li','',ul);link(u,li);mk('span',' '+u.can,li,'dim')})}
+  mk('h3','Unlocked next',box);
+  if(!count('can'))mk('p','Already know a lot? Mark the most advanced units you can do. Each one then offers to mark everything it builds on.',box);
+  const fresh=next.filter(u=>statusOf(units,u.id)==='new');
+  if(fresh.length){const ul=mk('ul','',box);ul.id='next';fresh.forEach(u=>{const li=mk('li','',ul);link(u,li);mk('span',' '+FIELDS[u.field]+', '+STAGES[u.stage].toLowerCase()+(u.links.length?', has app content':''),li,'dim')})}
+  else mk('p',next.length?'Everything unlocked is already in progress. Finish one before opening more.':'Every unit is marked. What would you add to the map?',box);
+
+  const all=$('all');all.replaceChildren();let shown=0;
+  for(const f in FIELDS){if($('field').value&&$('field').value!==f)continue;
+    STAGES.forEach((stage,s)=>{const list=UNITS.filter(u=>u.field===f&&u.stage===s&&($('show').value==='app'?u.links.length:$('show').value==='next'?next.includes(u)||learning.includes(u):true));
+      if(!list.length)return;shown+=list.length;mk('h3',`${FIELDS[f]}: ${stage}`,all);list.forEach(u=>card(u,units,all))})}
+  if(!shown)mk('p','No unit matches these filters.',all)}
+function card(u,units,all){const st=statusOf(units,u.id),d=mk('div','',all,'unit '+st);d.id='u-'+u.id;mk('h4',u.title,d);mk('p',u.can,d);
+  if(u.needs.length){const p=mk('p','Builds on: ',d,'dim');joined(u.needs,p,(n,p)=>{link(unitById(n),p);if(statusOf(units,n)!=='can')p.append(' (not marked yet)')})}
+  const c=mk('p',u.links.length?'In the app: ':'No app content yet.',d,'dim');joined(u.links,c,content);
+  if(u.books.length)mk('p','Book: '+u.books.join('; ')+'.',d,'dim');
+  const lab=mk('label','Status ',d),sel=mk('select','',lab);sel.id='s-'+u.id;sel.setAttribute('aria-label','Status of '+u.title);
+  for(const k in WORDS){mk('option',WORDS[k],sel).value=k}sel.value=st;
+  sel.onchange=()=>mark([u.id],sel.value,u);
+  const b=behind(units,u);if(st==='can'&&b.length)mk('button',`Also mark the ${b.length} unit${b.length>1?'s':''} behind it`,d).onclick=()=>{
+    if(confirm('Mark these as "can do without notes"?\n\n'+b.map(n=>unitById(n).title).join('\n')))mark(b,'can',u)}}
+function mark(ids,s,u){const was=new Set(unlocked(load().units).map(x=>x.id));
+  const d=update(d=>ids.forEach(id=>setStatus(d.units,id,s,Date.now())));draw();
+  const opened=unlocked(d.units).filter(x=>!was.has(x.id)&&!ids.includes(x.id)).map(x=>x.title);
+  $('said').textContent=(ids.length>1?ids.length+' units':unitById(ids[0]).title)+': '+WORDS[s]+'.'+(opened.length?' Newly unlocked: '+opened.join(', ')+'.':'');
+  ($('s-'+u.id)||$('show')).focus()}          // the list was redrawn, so put the focus back
+for(const f in FIELDS)mk('option',FIELDS[f],$('field')).value=f;
+$('field').onchange=$('show').onchange=draw;
+window.addEventListener('storage',draw);
+draw();if(location.hash){const e=$(location.hash.slice(1));if(e)e.scrollIntoView()}
+</script></body></html>

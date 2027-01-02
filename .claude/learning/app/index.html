@@ -2,30 +2,92 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<style>:root{color-scheme:light dark}body{font:17px/1.55 Georgia,serif;max-width:46rem;margin:2rem auto;padding:0 1rem}button,textarea{font:inherit}button{margin:.2rem .3rem .2rem 0;padding:.3rem .7rem}textarea{width:100%;box-sizing:border-box;min-height:7rem}li{margin:.7rem 0}.dim{opacity:.7;font-size:.9em}.stmt{border-left:3px solid #48a;padding-left:1rem}</style></head>
-<body><h1>Math workshop</h1><main id="m"></main>
-<script src="content.js"></script><script src="logic.js"></script><script>
-const m=document.getElementById('m'),KEY='math-workshop';
-let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}db=db||{items:{},notes:{}};
-const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+<link rel="stylesheet" href="app.css"></head>
+<body><nav aria-label="Pages"><a href="index.html" aria-current="page">Theorems</a><a href="notes.html">Notebook</a><a href="map.html">Map</a><a href="lab.html">Physics lab</a><a href="ds-lab.html">Data lab</a></nav><h1>Math workshop</h1><main id="m"></main>
+<script src="content.js"></script><script src="logic.js"></script><script src="store.js"></script><script>
+const m=document.getElementById('m');
+let db=load();const mut=f=>{db=update(f)};
 const el=(t,txt,p)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(p)p.append(e);return e};
 const btn=(txt,f,p)=>{const b=el('button',txt,p);b.onclick=f;return b};
-const tex=()=>window.renderMathInElement&&renderMathInElement(m,{delimiters:[{left:'\\(',right:'\\)',display:false}]});
-function home(){m.replaceChildren();const now=Date.now();
-  el('p','Pick any item. Due ones are listed first; the order is only a suggestion.',m);
+const tex=()=>window.renderMathInElement&&renderMathInElement(m,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]});
+// The address holds the open theorem (index.html#contraction), so the map can link to it and the browser's Back works.
+const route=()=>{const it=ITEMS.find(x=>'#'+x.id===location.hash);it?open(it):home()};
+const go=id=>{if(location.hash.slice(1)===id)route();else location.hash=id};
+function home(){db=load();m.replaceChildren();const now=Date.now();
+  el('p','Pick any item. Due ones are listed first; the order is only a suggestion. To see how the pieces fit together, open the Map.',m);
   const ul=el('ul','',m);
   [...ITEMS].sort((a,b)=>(db.items[a.id]?.due||0)-(db.items[b.id]?.due||0)).forEach(it=>{
-    const s=db.items[it.id],li=el('li','',ul);btn(it.title,()=>open(it),li);
+    const s=db.items[it.id],li=el('li','',ul);btn(it.title,()=>go(it.id),li);
     el('span',it.area+' · '+(!s?'new':s.due<=now?'due':'due '+new Date(s.due).toLocaleDateString())+(s?` · solid ${s.solid} of ${s.history.length}`:''),li).className='dim'});
-  btn('Export my data',()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)]));a.download='math-workshop.json';a.click()},m)}
-function open(it){m.replaceChildren();const lvl=db.items[it.id]?.level||0;
-  btn('Back',home,m);el('h2',it.title,m);el('p',it.statement,m).className='stmt';
-  el('p',['Read the proof. Before opening each "Why?", answer it yourself.','The key steps are hidden. Fill them in.','Only the first step is shown. Continue from there.','Prove it from the statement.'][lvl],m).className='dim';
-  const ta=el('textarea','',m);ta.placeholder='Your proof and notes (saved in this browser)';ta.setAttribute('aria-label','Your proof and notes');ta.value=db.notes[it.id]||'';ta.oninput=()=>{db.notes[it.id]=ta.value;save()};
+  el('h2','Your data',m);
+  el('p','Reviews, notes, map and lab rounds are saved only in this browser, at this address. Export now and then to keep a copy.',m).className='dim';
+  btn('Export my data',()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(load(),null,1)]));a.download='math-workshop.json';a.click()},m);
+  const f=el('input','',el('label','Import my data ',m));f.type='file';f.accept='.json';
+  const said=el('p','',m);said.setAttribute('aria-live','polite');
+  f.onchange=async()=>{let d;try{d=readExport(await f.files[0].text())}catch(e){said.textContent='That file is not an export from this app, or it is damaged. Nothing was changed.';return}
+    const kept=Object.keys(PARTS).filter(k=>!(k in d)).length;
+    if(!confirm('Replace the data saved here with this file?'+(kept?' It is an older export: anything it does not know about, such as the notebook, stays as it is.':'')))return;
+    mut(x=>Object.assign(x,mergeExport(x,d)));home()}}
+// Attempt first: the proof stays closed until the learner has written something, or says they are tired.
+function open(it){mut(d=>fileOld(d,it.id));m.replaceChildren();const lvl=db.items[it.id]?.level||0,how={lvl,opened:0,skipped:false};
+  btn('Back to all theorems',()=>go(''),m);const h2=el('h2',it.title,m);h2.tabIndex=-1;h2.focus();el('p',it.statement,m).className='stmt';
+  el('h3','1. Try it first',m);
+  el('p',['You have not worked on this proof much yet, so a plan is enough. In one or two sentences: what would you build or assume first, and which hypothesis would you use to do it? A wrong plan is useful.',
+    'Write the proof, or its main steps. Some steps will still be hidden when you open it.','Write the whole proof. Only the first step will be shown when you open it.','Prove it from the statement, with a reason for each step.'][lvl],m);
+  const ta=field('textarea','Your attempt (saved as you type)',m);ta.value=db.notes[it.id]||'';ta.oninput=()=>mut(d=>{d.notes[it.id]=ta.value});
+  const old=db.attempts[it.id]||[];
+  if(old.length){const d=el('details','',m);el('summary',`Earlier attempts (${old.length}). Open them after you try`,d);
+    [...old].reverse().forEach(x=>{el('strong',new Date(x.t).toLocaleDateString(),d);el('p',x.text,d).style.whiteSpace='pre-wrap'})}
+  const nb=el('a','Write it in LaTeX in the notebook',el('p','',m));nb.href='notes.html?item='+it.id;
+  const gate=el('p','',m);gate.setAttribute('aria-live','polite');
+  const ready=btn('Compare with the proof',()=>{if(!attempted(ta.value)){gate.textContent='Write at least a sentence (8 words) first, even if it is only where you got stuck. Too tired? Use the other button.';ta.focus();return}reveal()},m);
+  const tired=btn('I\'m tired, show me the proof',()=>{how.skipped=true;reveal()},m);
+  const box=el('section','',m);
+  const reveal=()=>{gate.textContent='';ready.remove();tired.remove();proof(it,lvl,ta,how,box);tex()};
+  askBox(it);
+  btn('Copy tutor prompt',async e=>{if(!attempted(ta.value)){e.target.textContent='Write an attempt first, then copy tutor prompt';ta.focus();return}const t=tutorPrompt(it,ta.value);try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch(x){prompt('Copy this:',t)}},m);
+  el('h3','How did it go?',m);el('p','Rate your own attempt, not how clear the proof was. Solid: every step had a reason, without looking. Partial: the main idea was there, with a gap. Missed: you needed the proof to find the idea. If you only read today, that is fine: choose Missed, and it comes back tomorrow.',m).className='dim';
+  ['Missed','Partial','Solid'].forEach((n,i)=>btn(n,()=>{mut(d=>{const now=Date.now();d.items[it.id]=review(d.items[it.id],i,now,how);fileAttempt(d,it.id,now)});go('')},m));tex()}
+function proof(it,lvl,ta,how,m){
+  const h3=el('h3','2. Compare with the proof',m);h3.tabIndex=-1;h3.focus();
+  el('p',['Before opening each "Why?", answer it yourself. Then find the first place where your plan and this proof differ.','The key steps are hidden. Say each one before you open it.','Only the first step is shown. Say each next step before you open it.','All steps are hidden. Open them one at a time to check your own.'][lvl],m).className='dim';
   const ol=el('ol','',m),h=hidden(it.steps,lvl);
-  it.steps.forEach((s,i)=>{const li=el('li','',ol);const show=()=>{li.replaceChildren();el('div',s.text,li);const d=el('details','',li);el('summary','Why?',d);el('div',s.why,d);tex()};
-    h[i]?btn('Show this step',show,li):show()});
-  btn('Copy tutor prompt',async e=>{const t=tutorPrompt(it,ta.value);try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch(x){prompt('Copy this:',t)}},m);
-  el('p','How did it go?',m);['Missed','Partial','Solid'].forEach((n,i)=>btn(n,()=>{db.items[it.id]=review(db.items[it.id],i,Date.now());save();home()},m));tex()}
-home();window.addEventListener('load',tex);
+  it.steps.forEach((s,i)=>{const li=el('li','',ol);li.tabIndex=-1;const show=()=>{li.replaceChildren();el('div',s.text,li);const d=el('details','',li);el('summary','Why?',d);el('div',s.why,d);const x=el('details','',d);el('summary','Explain more',x);el('div',s.more,x);tex()};
+    h[i]?btn('Show this step',()=>{how.opened++;show();li.focus()},li):show()});
+  el('h3','Where is each hypothesis used?',m);el('p','Try this once you know the proof. Pick the step that would break without it. If steps are hidden, open them first.',m).className='dim';
+  it.hyps.forEach(y=>{const q=el('p','',m),lab=el('label','',q);el('span',y.h,lab);const sel=el('select','',lab);sel.style.marginLeft='.6rem';['Choose a step',...it.steps.map((_,i)=>'Step '+(i+1))].forEach((n,i)=>{el('option',n,sel).value=i});
+    const out=el('span','',q);out.setAttribute('aria-live','polite');out.style.marginLeft='.6rem';sel.onchange=()=>{const v=+sel.value;out.textContent=!v?'':y.steps.includes(v)?'Yes.'+(y.steps.length>1?' It is also used in step '+y.steps.filter(x=>x!==v).join(', ')+'.':''):y.nudge}});
+  if(it.bug){el('h3','Debug this argument',m);el('p',it.bug.text,m).className='stmt';el('p','Find the first bad step, say why it fails, and repair it if possible.',m).className='dim';
+    const d=el('details','',m);el('summary','Give me a nudge',d);el('p',it.bug.nudge,d);const x=el('details','',d);el('summary','Show the diagnosis',x);el('p',it.bug.fix,x)}
+  lastLine(it,m)}
+function lastLine(it,m){el('h3','Check your last line',m);
+  el('p','Read only the last line of your own proof. Which earlier line, and which hypothesis, makes it follow? A line can be true and still not follow.',m).className='dim';
+  const why=field('textarea','My last line follows because',m);why.style.minHeight='4rem';
+  const note=el('p','',m);note.setAttribute('aria-live','polite');
+  const d=el('details','',m);el('summary','Ask me something more specific',d);el('p',it.last.ask,d);
+  const b=btn('Compare with the answer',()=>{if(!why.value.trim()){note.textContent='Write your reason first. One sentence is enough.';why.focus();return}
+    const c={id:it.id,t:Date.now(),why:why.value.trim(),specific:d.open};mut(x=>{x.checks.push(c)});
+    note.textContent='';d.open=true;b.remove();el('p',it.last.ans,d).className='stmt';tex()},m)}
+const field=(tag,label,p)=>{const l=el('label',label,p);l.style.display='block';const f=el(tag,'',l);f.style.display='block';return f};
+async function copy(t,b){try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(x){prompt('Copy this:',t)}}
+const KEYTAG=document.querySelector('meta[name=tutor-key]')?.content;
+const post=async(path,body)=>{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Tutor-Key':KEYTAG},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error);return d};
+function askBox(it){el('h3','Ask a question',m);const box=el('div','',m);
+  if(!KEYTAG)el('p','The AI tutor is off, so this box can only prepare a prompt to copy. To turn it on, start tutor.py and open http://localhost:8765/.',box).className='dim';
+  const talk=el('div','',box),q=field('textarea','Your question',box),step=field('select','Which step is it about? (optional)',box);q.style.minHeight='4rem';
+  ['None in particular',...it.steps.map((_,i)=>'Step '+(i+1))].forEach((n,i)=>{el('option',n,step).value=i});
+  el('p','If you already have a guess or a partial idea, include it. It is not required.',box).className='dim';
+  const turns=[],note=el('p','',box);note.setAttribute('aria-live','polite');
+  const say=(who,text)=>{turns.push({who,text});el('strong',who==='me'?'You':'Tutor (AI, not checked)',talk);const p=el('p',text,talk);p.style.whiteSpace='pre-wrap';if(who==='ai')p.className='stmt'};
+  const send=async tired=>{const text=q.value.trim();if(!text){note.textContent='Write your question first.';q.focus();return}
+    const s=it.steps[step.value-1],st=s?'Step '+step.value+': '+s.text:'';
+    if(!KEYTAG){copy(`I am studying: ${it.title}. ${it.statement}\n${st}\nMy question: ${text}\n${tired?'I am tired: explain it fully and ask nothing of me.':'If I can find it myself, give me one small push first. Otherwise explain.'}`,ask);return}
+    ask.disabled=easy.disabled=true;note.textContent='Thinking. This can take up to a minute.';
+    try{const d=await post('/ask',{title:it.title,statement:it.statement,proof:it.steps.map((x,i)=>`${i+1}. ${x.text} (${x.why})`).join('\n'),step:st,tired,turns:[...turns,{who:'me',text}]});
+      say('me',text);say('ai',d.reply);q.value='';note.textContent=d.left+' messages left today. You can reply below.';
+      const r=el('p','Did it help? ',talk);['Yes','Partly','No'].forEach(n=>btn(n,async()=>{try{await post('/helped',{id:d.id,helped:n});r.textContent='Saved: '+n}catch(e){note.textContent=e.message}},r));tex()}
+    catch(e){note.textContent=e.message==='Failed to fetch'?'The helper is not running. Start tutor.py again, then reload this page.':e.message}
+    ask.disabled=easy.disabled=false};
+  const ask=btn(KEYTAG?'Ask':'Copy prompt',()=>send(false),box),easy=btn('I\'m tired, just explain',()=>send(true),box);box.append(note)}
+route();window.addEventListener('hashchange',route);window.addEventListener('load',tex);
 </script></body></html>

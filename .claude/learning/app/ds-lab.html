@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data lab: confidence intervals</title>
+<link rel="stylesheet" href="app.css">
+<style>table{border-collapse:collapse}td,th{text-align:left;padding:.25rem .9rem .25rem 0;border-bottom:1px solid var(--line);vertical-align:top}.scroll{overflow-x:auto}
+svg{width:100%;height:auto;display:block}.hit{stroke:var(--mark);stroke-width:2}.miss{stroke:var(--bad);stroke-width:3}.missdot{fill:var(--bad)}.truth{stroke:currentColor;stroke-width:1.5;stroke-dasharray:5 4}svg text{fill:var(--ink2);font:13px Georgia,serif}</style></head><body>
+<nav aria-label="Pages"><a href="index.html">Theorems</a><a href="notes.html">Notebook</a><a href="map.html">Map</a><a href="lab.html">Physics lab</a><a href="ds-lab.html" aria-current="page">Data lab</a></nav><h1>What does 95% promise?</h1>
+<p>A study takes a sample and reports an interval for the population mean. Here the computer runs 10,000 such studies from a population whose mean is known, and counts how many intervals contain it. That fraction is the <strong>coverage</strong>.</p>
+<h2>1. Set up</h2>
+<label for="pop">Population</label><select id="pop"></select>
+<label for="method">Interval</label><select id="method"></select>
+<label for="n">Sample size n in each study (2 to 500)</label><input id="n" type="number" min="2" max="500" value="5" inputmode="numeric">
+<label for="level">Stated level in percent (50 to 99.9)</label><input id="level" type="number" min="50" max="99.9" step="0.1" value="95" inputmode="decimal">
+<h2>2. Predict</h2><p>Answer from intuition, without calculating. You will compare your guess with the result.</p>
+<label for="guess">Out of 100 such intervals, about how many will contain the true mean? (a number from 0 to 100)</label><input id="guess" type="number" min="0" max="100" step="0.1" inputmode="decimal">
+<label for="side">When an interval misses, where will it usually lie?</label><select id="side"><option value="">Choose</option><option value="below">Below the true mean</option><option value="above">Above the true mean</option><option value="same">Equally often on both sides</option></select>
+<label for="why">Give a one-sentence reason for your number.</label><textarea id="why" rows="2"></textarea>
+<p id="need" aria-live="polite"></p>
+<button id="go">Lock in my prediction and run</button><button id="tired">I'm tired, just show me</button>
+<section id="res" hidden><h2 id="rh" tabindex="-1">3. Compare</h2><div id="out"></div>
+<figure style="margin:1rem 0"><svg id="plot" role="img" viewBox="0 0 640 400"></svg><figcaption id="cap" class="dim"></figcaption></figure>
+<h2>4. Explain</h2><p id="nudge" class="stmt"></p><details id="expl"><summary>Show the explanation</summary><p id="because"></p></details>
+<h2>5. One question to take away</h2><p id="ask"></p>
+<label for="reply">Your answer, in two or three sentences</label><textarea id="reply"></textarea><p id="hint" aria-live="polite"></p>
+<button id="check">Compare with an answer</button><p id="ans" class="stmt" hidden tabindex="-1"></p>
+<p><button id="again">Change one setting and predict again</button></p></section>
+<section id="past" hidden><h2>Your recent rounds</h2><div class="scroll"><table><thead><tr><th scope="col">Settings</th><th scope="col">You said</th><th scope="col">Result</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<script src="store.js"></script><script src="ds-logic.js"></script><script>
+const $=i=>document.getElementById(i),mk=(t,x,p)=>{const e=document.createElement(t);if(x!=='')e.textContent=x;p.append(e);return e};
+const pc=x=>(100*x).toFixed(1)+'%',SIDE={below:'mostly below',above:'mostly above',same:'about equally on both sides'};
+const INPUTS=['pop','method','n','level','guess','side'];let round=null;
+for(const k in POPS)mk('option',POPS[k].name,$('pop')).value=k;for(const k in METHODS)mk('option',METHODS[k],$('method')).value=k;
+$('pop').value='normal';$('method').value='z';
+const say=(t,i)=>{$('need').textContent=t;$(i).focus()};
+
+function run(tired){const cfg={pop:$('pop').value,method:$('method').value,n:+$('n').value,level:+$('level').value/100};
+  const bad=badConfig(cfg);if(bad)return say(bad,bad.includes('level')?'level':'n');
+  const g=$('guess').value.trim();
+  if(!tired){if(g===''||!(+g>=0&&+g<=100))return say('Please enter a number from 0 to 100. A guess is fine.','guess');
+    if(!$('side').value)return say('Please choose where the misses will lie. A guess is fine.','side');
+    if(!$('why').value.trim())return say('Write one sentence of reason, even "I trust the label". You will compare it with the explanation.','why')}
+  $('need').textContent='';INPUTS.forEach(i=>{$(i).disabled=true});$('why').readOnly=true;$('go').hidden=$('tired').hidden=true;
+  const seed=Date.now()>>>0,r=coverage({...cfg,seed}),L=lesson(cfg);
+  round={t:Date.now(),lab:'coverage',...cfg,seed,guess:tired?null:+g,side:tired?null:$('side').value,why:tired?'':$('why').value.trim(),coverage:r.coverage,below:r.below,above:r.above};
+  update(d=>{d.labs.push(round)});
+  const o=$('out');o.replaceChildren();
+  mk('p',`${r.hits.toLocaleString('en-US')} of ${r.trials.toLocaleString('en-US')} intervals contain the true mean: ${pc(r.coverage)}, give or take ${(100*r.noise).toFixed(1)} points of simulation noise. The stated level is ${pc(cfg.level)}.`,o);
+  mk('p',`Misses: ${r.below} intervals lie entirely below the true mean and ${r.above} entirely above, so ${SIDE[sideOf(r)]}.`,o);
+  if(!tired){const gap=+g-100*r.coverage,near=Math.abs(gap)<=Math.max(1,100*r.noise);
+    mk('p',`You said ${+g} out of 100 and "${SIDE[round.side]}". `+(near?'Your number is right, within a point or the noise. ':`Your number is ${Math.abs(gap).toFixed(1)} points too ${gap>0?'high':'low'}. `)+(round.side===sideOf(r)?'The side is right too'.replace(near?'':' too','')+'. Does your reason explain it?':'The side of the misses is different. Your reason may need repair there.'),o)}
+  draw(r);$('nudge').textContent=L.nudge;$('because').textContent=L.why;$('expl').open=tired;$('ask').textContent=L.ask;$('ans').textContent=L.ans;$('ans').hidden=!tired;$('check').hidden=tired;$('reply').value='';$('hint').textContent='';
+  $('res').hidden=false;past();$('rh').focus()}
+
+function draw(r){const s=$('plot'),NS='http://www.w3.org/2000/svg',W=640,H=400,top=24;s.replaceChildren();
+  const lo=Math.min(...r.sample.map(x=>x[0]),r.mean),hi=Math.max(...r.sample.map(x=>x[1]),r.mean),X=v=>10+(v-lo)/(hi-lo||1)*(W-20);
+  const put=(tag,a,text)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(text)e.textContent=text;s.append(e);return e};
+  let miss=0;r.sample.forEach(([a,b],i)=>{const y=top+10+i*(H-top-16)/r.sample.length,out=b<r.mean||a>r.mean;
+    const g=put('g',{}),line=put('line',{x1:X(a),x2:X(b),y1:y,y2:y,class:out?'miss':'hit'});g.append(line);
+    const area=put('line',{x1:X(a),x2:X(b),y1:y,y2:y,stroke:'transparent','stroke-width':8});g.append(area);
+    const tip=document.createElementNS(NS,'title');tip.textContent=`Study ${i+1}: ${a.toFixed(2)} to ${b.toFixed(2)}, ${out?'misses':'contains'} the true mean`;g.append(tip);
+    if(out){miss++;const c=b<r.mean?X(b):X(a);put('circle',{cx:c,cy:y,r:4,class:'missdot'})}});
+  put('line',{x1:X(r.mean),x2:X(r.mean),y1:top,y2:H-4,class:'truth'});
+  const x=X(r.mean);put('text',{x,y:15,'text-anchor':x<90?'start':x>W-90?'end':'middle'},'true mean '+r.mean.toFixed(1));
+  const text=`The first ${r.sample.length} of the simulated studies, one line each. ${miss} miss the true mean (dashed line); they are thicker and end in a dot.`;
+  $('cap').textContent=text;s.setAttribute('aria-label',text)}
+
+function past(){const all=load().labs.filter(x=>x.lab==='coverage'&&POPS[x.pop]),b=$('rows');b.replaceChildren();$('past').hidden=!all.length;
+  all.slice(-5).reverse().forEach(x=>{const tr=mk('tr','',b);mk('td',`${POPS[x.pop].name.split(' (')[0]}, n = ${x.n}, ${pc(x.level)}, ${{z:'known σ',t:'t with s',zs:'z with s'}[x.method]}`,tr);
+    mk('td',x.guess===null?'no guess':`${x.guess}%, ${SIDE[x.side]}`,tr);mk('td',`${pc(x.coverage)}, ${SIDE[sideOf(x)]}`,tr)})}
+
+$('go').onclick=()=>run(false);$('tired').onclick=()=>run(true);
+$('check').onclick=()=>{const v=$('reply').value.trim();if(!v){$('hint').textContent='Write your answer first. One sentence is enough.';$('reply').focus();return}
+  round.reply=v;update(d=>{const x=d.labs.find(x=>x.t===round.t);if(x)x.reply=v});$('hint').textContent='Saved. Which point below is missing from yours?';$('ans').hidden=false;$('check').hidden=true;$('ans').focus()};
+$('again').onclick=()=>{INPUTS.forEach(i=>{$(i).disabled=false});$('why').readOnly=false;$('guess').value=$('side').value=$('why').value='';$('go').hidden=$('tired').hidden=false;$('res').hidden=true;$('pop').focus()};
+past();
+</script></body></html>

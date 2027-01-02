@@ -86,6 +86,24 @@
 \author{Dr. Duff Baker-Jarvis}
 \maketitle
 
+\begin{defn}[Expectation]
+    The expectation of a continuous random variable $ X $ is 
+    $ \int_{-\infty}^{\infty} xf_X(x)  dx . $
+\end{defn}
+
+\begin{thm}
+    The expecation is a linear operator. Let $ X,Y $ be random variables and $ a,b\in \R $
+    Then $ E[aX+bY]=aE[X]+bE[Y] $.
+\end{thm}
+Proof Sketch: By the linearity of the integral/sum definition. $\square$
+
+\begin{thm}
+If $ X,Y $ are two random variables with $ X\leq Y $ then
+$$ E[X]\leq E[Y] $$ 
+\end{thm}
+
+Proof: Consder $E[Y-X]$. Then $ E[Y-X]\geq 0 $ since it is the integral/sum of nonnegative functions (note $ Y-X $ is nonnegative).
+Hence $ E[Y]-E[X]\geq 0 \implies E[X]\leq E[Y]$. $ \square $
 
 Exercise: Given a uniform distribution $ U(a,b) $ where $ a $ is the center and $ b $ is the total width, how many data points does one need to have a 95\% confidence interval for the average have a radius of less than 5\% of the width?
 
@@ -112,6 +130,19 @@ Now note that $$ 1_{[0,1]}(t)1_{[0,1]}(x-t) = \begin{cases}
 \end{cases} = 1_{[x-1,x]\cap[0,1]}
  $$ 
 
+\begin{thm}[Markov's Inequality, Chebyschev's Inquality]
+    Suppose $ X $ is a \textbf{nonnegative} random variable, $ a>0 $ with mean $ \mu $ and finite variance $ \sigma^2 $. Then 
+    $$ P(X\geq a)\leq \frac{E[x]}{a} \text{ (Markov's Inequality)} $$ 
+    and
+    $$ P(|X-\mu|\geq \varepsilon )\leq \frac{\sigma^2}{ \varepsilon^2} \text{ (Chebyschev's Inequality)}$$ 
+\end{thm}
+
+
+Proof: Consider the random variable $ Y=a\cdot 1_{X\geq a} $. Then for all outcomes $ \omega$ we have $ a\cdot 1_{X\geq a}(\omega)\leq X $.
+to see this, note that for any $ \omega\in S $ we have if $ X(\omega)<a $, then $ Y(\omega)=0 $ and since $ X $ is nonnegative it holds. 
+If $ X(\omega)\geq a $ then $ Y(a)=a\leq X(a) $.
+Then taking expectations we have $ E[Y]\leq E[X] $ by monotonicity of expecation. But then
+$ E[a1_{X\geq a}]=aP(X\geq a)\leq E[X $. Dividing by a finishes it. $ \square $
 
 
 

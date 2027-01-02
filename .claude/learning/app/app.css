@@ -1,0 +1,19 @@
+/* Shared by every page. --good and --bad are never the only signal: words or shapes say the same thing. */
+:root{color-scheme:light dark;--line:#8886;--accent:#48a;--mark:#257de0;--bad:#c42b2c;--ink2:#666}
+@media (prefers-color-scheme:dark){:root{--accent:#6ab;--mark:#338ced;--bad:#ff8a84;--ink2:#a8a8a8}}
+body{font:17px/1.55 Georgia,serif;max-width:46rem;margin:1rem auto 3rem;padding:0 1rem;overflow-wrap:break-word}
+button,textarea,input,select{font:inherit;max-width:100%}
+textarea,input:not([type=file]):not([type=checkbox]){width:100%;box-sizing:border-box}
+textarea{min-height:7rem}
+button{margin:.2rem .3rem .2rem 0;padding:.3rem .7rem}
+label{display:block;margin-top:.8rem}
+nav{display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;padding:.4rem 0;border-bottom:1px solid var(--line)}
+nav a[aria-current]{color:inherit;font-weight:bold;text-decoration:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h2:focus{outline:none}
+li{margin:.5rem 0}
+.dim{color:var(--ink2);font-size:.9em}
+.stmt{border-left:3px solid var(--accent);padding-left:1rem}
+.alert{border:2px solid var(--bad);padding:.5rem .8rem}
+.no{font-weight:bold}
+.katex-display{overflow-x:auto;overflow-y:hidden}

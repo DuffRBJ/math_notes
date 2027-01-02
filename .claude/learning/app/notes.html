@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notebook</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><link rel="stylesheet" href="app.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+#text{min-height:24rem;font:15px/1.5 ui-monospace,Consolas,monospace;tab-size:2}
+#preview{border:1px solid var(--line);padding:.6rem 1rem;min-height:6rem}
+#preview .par{margin:.7rem 0}#preview .env{margin:1rem 0}#preview .env>.par:first-of-type{margin-top:.2rem}
+#preview .quote{margin-left:1.5rem}#preview .center,#preview .display{text-align:center}#preview .qed{text-align:right}
+#preview pre{overflow-x:auto;font-size:.85em}.display{overflow-x:auto}
+.bad{text-decoration:underline wavy var(--bad)}.badmsg{color:var(--bad);font-size:.85em}
+#issues button{text-align:left}#issues ul{padding-left:0;list-style:none}
+@media(min-width:70rem){body{max-width:84rem}#desk{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}#desk>*{min-width:0}.side{position:sticky;top:1rem;align-self:start;max-height:95vh;overflow:auto}}
+</style></head><body>
+<nav aria-label="Pages"><a href="index.html">Theorems</a><a href="notes.html" aria-current="page">Notebook</a><a href="map.html">Map</a><a href="lab.html">Physics lab</a><a href="ds-lab.html">Data lab</a></nav><h1>Notebook</h1>
+<p>Write a proof or a note in LaTeX. The preview follows as you type, and everything is saved in this browser.</p>
+<label for="pick">Open a note</label><select id="pick"></select>
+<button id="new">New note</button>
+<label for="title">Title</label><input id="title" autocomplete="off">
+<label for="item">Theorem from the app that this note is about (optional)</label><select id="item"></select>
+<p id="given" class="stmt" hidden></p><p id="goto" hidden><a id="golink">Open this theorem's exercises</a></p>
+<div id="desk"><div>
+<label for="text">Your text in LaTeX</label><textarea id="text" spellcheck="false" autocapitalize="off"></textarea>
+<p id="saved" class="dim"></p>
+<div role="group" aria-label="Insert at the cursor"><span class="dim">Insert:</span> <button data-add="theorem">Theorem and proof</button><button data-add="display">Displayed formula</button><button data-add="align">Aligned steps</button><button data-add="list">Numbered list</button></div>
+<details><summary>I do not know how to start</summary><ol><li>Copy the statement in your own words. Underline each hypothesis.</li><li>Write the definition of the thing you must prove, with the actual letters of this problem.</li><li>Try the smallest example you can compute. What makes it work?</li><li>Write one line: "It is enough to show that ..."</li></ol><p>Too tired to go on? <button id="stop">Leave a marker for next time</button></p></details>
+<details><summary>What can I type?</summary><ul>
+<li>Formulas: $...$ or \(...\) in a line, \[...\] or $$...$$ on their own line, and the environments align, gather, equation.</li>
+<li>Blocks: theorem, lemma, proposition, corollary, definition, example, remark, claim, question, proof, itemize, enumerate, quote, center. The short names thm, lem, prop, cor, defn, rem, ex work too.</li>
+<li>Text: \textbf, \emph, \underline, \texttt, \section, \subsection, accents, \label and \ref. An empty line starts a new paragraph.</li>
+<li>Ready-made shortcuts: \R \N \Z \Q \ep \lam \inv \abs{x} \norm{x} \inner{x,y} \bra{x} \ket{x} \argmin \argmax. Your own \newcommand or \def lines work as well.</li>
+<li>A line that starts with % is a private comment: not in the preview, but kept in the file. Elsewhere % is printed.</li></ul></details>
+</div><div class="side">
+<h2 id="ph">Preview</h2><p id="plain" class="alert" hidden>The formula display (KaTeX) did not load, probably because you are offline. Formulas are shown as you typed them. Saving and downloading still work, but formulas are only partly checked.</p>
+<section id="preview" aria-labelledby="ph"></section>
+<section id="issues" aria-label="Things to check"><p id="tally" role="status"></p><ul id="list"></ul></section>
+</div></div>
+<p><button id="down">Download as .tex</button><button id="del">Delete this note</button></p><p id="said" role="status"></p>
+<script src="content.js"></script><script src="store.js"></script><script src="notes-logic.js"></script><script>
+const $=i=>document.getElementById(i),K=()=>window.katex||null;
+const mk=(t,x,p)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e};
+let id=null,note=null,timer=0,tally=0;
+const theorem=()=>ITEMS.find(x=>x.id===note.item);
+const newest=d=>Object.keys(d.docs).sort((a,b)=>(d.docs[b].edited||0)-(d.docs[a].edited||0));
+const create=(title,text,item)=>{const now=Date.now(),k='n'+now.toString(36)+Math.random().toString(36).slice(2,6);update(d=>{d.docs[k]={title,text,item:item||null,made:now,edited:now}});return k};
+
+function options(d){const p=$('pick');p.replaceChildren();newest(d).forEach(k=>{const n=d.docs[k],o=mk('option',(n.title||'Untitled note')+' ('+new Date(n.edited||0).toLocaleDateString()+')',p);o.value=k});p.value=id}
+function show(k){const d=load();id=k&&d.docs[k]?k:newest(d)[0]||create('My first note','');const now=load();note=now.docs[id];
+  options(now);$('title').value=note.title;$('text').value=note.text;$('item').value=theorem()?note.item:'';$('saved').textContent='';$('said').textContent='';link();preview()}
+function link(){const t=theorem();$('given').hidden=$('goto').hidden=!t;$('given').replaceChildren();
+  if(t){toDom(parseNote(t.statement),$('given'),document,K());$('golink').href='index.html#'+t.id}}
+function save(){const now=Date.now();Object.assign(note,{title:$('title').value,text:$('text').value,item:$('item').value||null,edited:now});
+  const d=update(d=>{d.docs[id]={...d.docs[id],...note}});options(d);
+  $('saved').textContent=unsaved?'Not saved':'Saved at '+new Date(now).toLocaleTimeString()}
+function preview(){const p=parseNote($('text').value),box=$('preview'),k=K();box.replaceChildren();toDom(p,box,document,k);
+  if(!p.tree.length)mk('p','Nothing yet. Type on the left, or use "Theorem and proof" to get a frame.',box).className='dim';
+  const all=[...p.issues,...mathIssues(p,k)].sort((a,b)=>a.at-b.at),ul=$('list');ul.replaceChildren();
+  all.forEach(x=>{mk('button',`Line ${x.line}: ${x.msg}`,mk('li','',ul)).onclick=()=>jump(x.line)});
+  // Announce the count only after a pause, so that a screen reader is not interrupted at every key.
+  clearTimeout(tally);tally=setTimeout(()=>{const s=!all.length?'':all.length===1?'1 thing to check. Select it to go to the line.':all.length+' things to check. Select one to go to its line.';if($('tally').textContent!==s)$('tally').textContent=s},800)}
+function jump(n){const t=$('text'),lines=t.value.split('\n'),from=lines.slice(0,n-1).join('\n').length+(n>1?1:0);t.focus();t.setSelectionRange(from,from+lines[n-1].length)}
+const typed=()=>{save();clearTimeout(timer);timer=setTimeout(preview,150)};
+function insert(s){const t=$('text'),at=t.selectionStart,gap=at&&t.value[at-1]!=='\n'?'\n':'';t.setRangeText(gap+s,at,t.selectionEnd,'end');t.focus();typed()}
+
+mk('option','None',$('item')).value='';ITEMS.forEach(x=>{mk('option',x.title,$('item')).value=x.id});
+$('title').oninput=save;$('text').oninput=typed;$('item').onchange=()=>{save();link()};
+$('pick').onchange=()=>show($('pick').value);
+$('new').onclick=()=>{show(create('Untitled note',''));$('title').focus();$('title').select()};
+$('del').onclick=()=>{if(!confirm(`Delete "${note.title||'Untitled note'}"? This cannot be undone.`))return;const k=id;update(d=>{delete d.docs[k]});show();$('said').textContent='Deleted.';$('pick').focus()};
+const FRAMES={theorem:raw`\begin{theorem}[Name]
+Let ... Suppose that ... Then ...
+\end{theorem}
+\begin{proof}
+It is enough to show that ...
+
+\end{proof}
+`,display:'\\[\n  x = y\n\\]\n',align:'\\begin{align*}\n  a &= b && \\text{because ...} \\\\\n    &= c && \\text{because ...}\n\\end{align*}\n',list:'\\begin{enumerate}[(a)]\n  \\item First\n  \\item Second\n\\end{enumerate}\n'};
+document.querySelectorAll('[data-add]').forEach(b=>{b.onclick=()=>insert(FRAMES[b.dataset.add])});
+$('stop').onclick=()=>insert('\\textbf{I stopped here.} What I know so far: ...\nWhat I would try next: ...\n');
+$('down').onclick=()=>{const t=theorem(),out=toTex({title:$('title').value,text:$('text').value,date:new Date(note.edited).toLocaleDateString('en-CA'),statement:t&&{title:t.title,text:t.statement}},K());
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.tex],{type:'text/x-tex'}));a.download=fileName($('title').value);a.click();
+  $('said').textContent='Downloaded '+a.download+'.'+(out.broken?` ${out.broken} formula${out.broken>1?'s':''} with errors printed as plain text. Search the file for CHECK.`:'')+(out.lost.length?` LaTeX cannot print these characters, so their codes appear instead: ${out.lost.join(' ')}`:'')+(K()?'':' The formulas were not fully checked, because KaTeX did not load.')};
+// The same note changed in another tab: take the newer text.
+window.addEventListener('storage',e=>{if(e.key===STORE_KEY||e.key===null){const n=load().docs[id];if(!n||n.text!==note.text||n.title!==note.title||n.item!==note.item)show(id);else options(load())}});
+window.addEventListener('load',()=>{$('plain').hidden=!!K();link();preview()});
+// notes.html?item=contraction opens the newest note about that theorem, or starts one from the attempt on its page.
+const want=new URLSearchParams(location.search).get('item'),it=ITEMS.find(x=>x.id===want);
+if(it){const d=load(),k=newest(d).find(k=>d.docs[k].item===it.id);show(k||create('Proof: '+it.title,d.notes[it.id]||'',it.id));history.replaceState(null,'','notes.html')}else show();
+</script></body></html>
